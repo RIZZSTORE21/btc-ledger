@@ -166,6 +166,15 @@ function decide(line: string): object {
   s.closes.push(closeN);
   s.highs.push(highN);
   s.lows.push(lowN);
+  // Keep only the last 64 candles: every signal reads at most the last 32
+  // closes (and the last 8 highs/lows), so older candles cannot change a
+  // decision and memory stays bounded on long runs.
+  if (s.closes.length > 64) {
+    const drop = s.closes.length - 64;
+    s.closes.splice(0, drop);
+    s.highs.splice(0, drop);
+    s.lows.splice(0, drop);
+  }
   s.lastT = tN;
   s.lastClose = closeB;
   s.emaFast = ema(s.emaFast, closeN, FAST_SPAN);
